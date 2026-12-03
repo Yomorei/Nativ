@@ -1,0 +1,13 @@
+[package]
+name = "nativ"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+object = { version = "=0.40.0", default-features = false, features = ["read_core", "pe", "std"] }
+windows = { version = "=0.62.2", features = ["Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D12", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Foundation"] }
+
+[dev-dependencies]
+libloading = "=0.9.1"
+windows = { version = "=0.62.2", features = ["Win32_Graphics_Direct3D_Fxc"] }
+
