@@ -41,3 +41,51 @@ fn command_submission() -> Result<()> {
 
     Ok(())
 }
+
+#[test]
+#[ignore = "requires a Direct3D 12 hardware adapter"]
+fn queue_completion() -> Result<()> {
+    let gpu = Gpu::new()?;
+    let mut queue = Queue::new(&gpu.device)?;
+
+    assert_eq!(queue.completed_value()?, 0);
+    assert!(queue.is_complete(0)?);
+    assert!(queue.is_complete(1).is_err());
+    assert!(queue.wait(1).is_err());
+
+    let allocator: ID3D12CommandAllocator = unsafe {
+        gpu.device
+            .CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT)?
+    };
+
+    let list: ID3D12GraphicsCommandList = unsafe {
+        gpu.device.CreateCommandList(
+            0,
+            D3D12_COMMAND_LIST_TYPE_DIRECT,
+            &allocator,
+            None::<&ID3D12PipelineState>,
+        )?
+    };
+
+    unsafe {
+        list.Close()?;
+    }
+
+    let value = unsafe { queue.submit(&[Some(list.cast()?)])? };
+
+    std::thread::scope(|scope| -> Result<()> {
+        let first = scope.spawn(|| queue.wait(value));
+        let second = scope.spawn(|| queue.wait(value));
+
+        first.join().unwrap()?;
+        second.join().unwrap()?;
+
+        Ok(())
+    })?;
+
+    assert!(queue.is_complete(value)?);
+    assert_eq!(queue.completed_value()?, value);
+    assert!(queue.is_complete(value + 1).is_err());
+
+    Ok(())
+}

@@ -58,5 +58,9 @@ fn native_interoperability() {
         assert_eq!(unsafe { function(0, transform) }, 14);
     }
 
+    let result = unsafe { nativ::runtime::run_module(&path) }.unwrap();
+
+    assert_eq!(result, 0);
+
     fs::remove_dir_all(directory).unwrap();
 }

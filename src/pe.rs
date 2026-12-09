@@ -1,3 +1,13 @@
+mod image;
+mod imports;
+mod mapping;
+
+pub use imports::{ImportSlot, ImportSymbol, import_slots};
+
+pub use mapping::ProtectedImage;
+
+pub use image::{ImageAccess, ImageRegion, PreparedImage, prepare_image, protection_plan};
+
 use std::io::{Error, ErrorKind, Result};
 
 use object::read::pe::PeFile64;

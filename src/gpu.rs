@@ -23,6 +23,8 @@ impl Gpu {
     pub fn new() -> Result<Self> {
         let factory: IDXGIFactory6 = unsafe { CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0))? };
 
+        let mut failure = None;
+
         for index in 0.. {
             let adapter: IDXGIAdapter1 = match unsafe {
                 factory.EnumAdapterByGpuPreference(index, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE)
@@ -40,7 +42,12 @@ impl Gpu {
 
             let mut device = None::<ID3D12Device>;
 
-            unsafe { D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device) }?;
+            if let Err(error) =
+                unsafe { D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device) }
+            {
+                failure = Some(error);
+                continue;
+            }
 
             if let Some(device) = device {
                 let name = String::from_utf16_lossy(&desc.Description);
@@ -53,7 +60,7 @@ impl Gpu {
             }
         }
 
-        Err(Error::from_hresult(DXGI_ERROR_UNSUPPORTED))
+        Err(failure.unwrap_or_else(|| Error::from_hresult(DXGI_ERROR_UNSUPPORTED)))
     }
 
     pub fn raytracing_tier(&self) -> Result<i32> {

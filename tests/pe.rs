@@ -3,7 +3,7 @@ use object::{Architecture, Object, ObjectKind};
 
 #[test]
 fn parse_executable() {
-    let data = std::fs::read(env!("CARGO_BIN_EXE_nativ")).unwrap();
+    let data = std::fs::read(env!("CARGO_BIN_EXE_nativ-cli")).unwrap();
     let image = pe::parse(&data).unwrap();
 
     assert_eq!(image.architecture(), Architecture::X86_64);
@@ -31,7 +31,7 @@ fn reject_truncated_header() {
 fn reject_truncated_section() {
     use object::endian::LittleEndian as LE;
 
-    let mut data = std::fs::read(env!("CARGO_BIN_EXE_nativ")).unwrap();
+    let mut data = std::fs::read(env!("CARGO_BIN_EXE_nativ-cli")).unwrap();
 
     let end = {
         let image = pe::parse(&data).unwrap();
@@ -59,7 +59,7 @@ fn reject_truncated_section() {
 
 #[test]
 fn reject_missing_entry_point() {
-    let mut data = std::fs::read(env!("CARGO_BIN_EXE_nativ")).unwrap();
+    let mut data = std::fs::read(env!("CARGO_BIN_EXE_nativ-cli")).unwrap();
 
     let nt_offset = u32::from_le_bytes(data[0x3c..0x40].try_into().unwrap()) as usize;
 
